@@ -1,6 +1,8 @@
-const CACHE='gnm-revision-v5-20261128', PREFIX='gnm-revision-';
+const CACHE='gnm-revision-v6-20261202', PREFIX='gnm-revision-';
 const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const INDEX=new URL('./index.html',self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS.map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;if(req.mode==='navigate'){event.respondWith((async()=>{try{const res=await fetch(req,{cache:'no-cache'});if(res.ok){const cache=await caches.open(CACHE);await cache.put(INDEX,res.clone());return res}return (await caches.match(INDEX))||res}catch(e){return (await caches.match(INDEX))||Response.error()}})());return}event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const res=await fetch(req);if(res.ok&&ASSETS.some(x=>new URL(x,self.registration.scope).href===req.url))await cache.put(req,res.clone());return res}catch(e){return (await cache.match(req))||Response.error()}})())});
+
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const all=await clients.matchAll({type:'window',includeUncontrolled:true});const c=all.find(x=>x.url.startsWith(self.registration.scope));if(c)return c.focus();return clients.openWindow(self.registration.scope)})())});
