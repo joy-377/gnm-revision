@@ -1,4 +1,4 @@
-const CACHE='gnm-revision-v6.1-20261202', PREFIX='gnm-revision-';
+const CACHE='gnm-revision-v6.2-20261202', PREFIX='gnm-revision-';
 const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const INDEX=new URL('./index.html',self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS.map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
